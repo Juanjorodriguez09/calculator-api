@@ -1,65 +1,75 @@
-# Feedback nocturno — 2026-07-29
+# Feedback nocturno — 2026-07-30
 
-Revisión automática de los cambios más recientes del repositorio (commit
-`cac0d49`: "Agregar subagents: revisor, tester y documentador", que agrega
-`.claude/agents/revisor.md`, `.claude/agents/tester.md` y
-`.claude/agents/documentador.md`).
+Revisión automática de los cambios más recientes del repositorio: los commits
+`5093f73` ("Referenciar feedback.md desde CLAUDE.md para autocarga") y
+`8b62440` ("Aplicar hallazgos del feedback nocturno"), que implementan los
+tres hallazgos reportados en la corrida anterior (2026-07-29).
 
 ## Revisor
 
-Encontró un problema concreto:
+Sin hallazgos nuevos. Los dos commits revisados resuelven correctamente lo
+reportado anoche:
 
-- **`.claude/agents/documentador.md:4` y `:11`** — inconsistencia entre
-  `tools` declarados e instrucciones: el frontmatter (línea 4) declara
-  `tools: Read, Grep, Glob` (sin `Bash`), pero el paso 1 de las
-  instrucciones (línea 11) le pide correr `git diff` (o `git log -p -3`).
-  Sin la herramienta `Bash`, el subagent no puede ejecutar esos comandos y
-  no puede cumplir el primer paso de su propio flujo de trabajo. Comparar
-  con `revisor.md` y `tester.md`, que sí incluyen `Bash` en su lista de
-  `tools` precisamente porque sus instrucciones también exigen correr
-  `git diff`/`git log`.
+- **`.claude/agents/documentador.md:4`** — `tools` ahora incluye `Bash`,
+  coherente con el paso 1 de sus instrucciones (línea 11), que requiere
+  `git diff`/`git log -p -3`. La inconsistencia anterior queda resuelta.
+- **`src/calculator/calculator.controller.spec.ts:34-36`** — nuevo test que
+  cubre el gap de cobertura señalado anoche.
+- **`CLAUDE.md`/`README.md`** — las actualizaciones describen con precisión
+  los subagents reales, la Routine nocturna y los endpoints existentes,
+  consistentes con `calculator.controller.ts:8-38`.
 
-Sin más hallazgos: `revisor.md` y `tester.md` tienen `tools` coherentes con
-lo que sus instrucciones piden hacer (ambos de solo lectura + `Bash`, sin
-`Edit`/`Write`, consistente con "no reescribas/no modifiques tú mismo").
+Sin más problemas, malas prácticas ni violaciones a las convenciones de
+`CLAUDE.md` en estos cambios.
 
 ## Tester
 
-El commit evaluado solo agrega archivos de configuración de subagents, sin
-código de la calculadora, por lo que no requieren `.spec.ts` propio.
+- **Suite de tests (`npm test`):** PASA sin errores — 3 test suites, 11
+  tests, 0 fallos (subió de 10 a 11 respecto a la corrida anterior).
+- **Gap de cobertura cerrado:** se confirma que
+  `src/calculator/calculator.controller.spec.ts` ahora incluye el test que
+  faltaba:
 
-- **Suite de tests (`npm test`):** PASA sin errores — 3 test suites, 10
-  tests, 0 fallos, sin regresiones.
-- **`calculator.service.ts`** — cobertura adecuada en
-  `calculator.service.spec.ts`: cubre caso feliz (sumar, restar,
-  multiplicar, dividir) y el caso de error de división entre cero
-  (`toThrow(BadRequestException)`).
-- **`calculator.controller.ts`** — gap real detectado: `calculator.
-  controller.spec.ts` solo prueba los 4 casos felices y **no** incluye un
-  test que llame a `controller.dividir(a, 0)` para verificar que el
-  `BadRequestException` se propaga correctamente desde el controller.
+  ```ts
+  it('debería lanzar un error al dividir entre cero', () => {
+    expect(() => controller.dividir(10, 0)).toThrow(BadRequestException);
+  });
+  ```
+
+  Con esto, tanto `calculator.controller.spec.ts` como
+  `calculator.service.spec.ts` cubren caso feliz (sumar, restar,
+  multiplicar, dividir) y el caso de error de división entre cero, conforme
+  a la convención de `CLAUDE.md`.
+- Los demás archivos modificados en este período (`CLAUDE.md`, `README.md`,
+  `feedback.md`, `.claude/agents/documentador.md`) son documentación o
+  configuración de subagents, sin lógica de negocio que requiera `.spec.ts`
+  propio.
+
+No se detecta código nuevo sin cobertura.
 
 ## Documentador
 
-Nota: este subagent no tiene `Bash` disponible (ver hallazgo del revisor
-arriba), así que no pudo ejecutar `git diff`/`git show` directamente; en su
-lugar leyó el contenido de los tres archivos nuevos y los comparó contra
-`CLAUDE.md` y `README.md`.
+Las tres desalineaciones reportadas anoche quedaron resueltas:
 
-Desalineaciones encontradas:
+1. **Subagentes ahora listados en `CLAUDE.md`** — la nueva sección
+   "Subagents" (líneas 21-29) nombra y describe `revisor`, `tester` y
+   `documentador`, coincidiendo con `.claude/agents/*.md`.
+2. **"Feedback nocturno" conectada al flujo real** — la sección (líneas
+   31-38) ahora describe la Routine que invoca a los tres subagents en
+   paralelo y consolida el resultado en `feedback.md` vía `@feedback.md`.
+3. **`README.md` ya no es boilerplate** — describe el proyecto real, sus 4
+   endpoints (`GET /calculator/<operacion>?a=&b=`) y agrega una sección de
+   "Automatización con Claude Code".
 
-1. **Subagentes no listados en CLAUDE.md** — CLAUDE.md solo menciona
-   "subagents" como concepto genérico de aprendizaje, pero no nombra ni
-   describe los tres subagentes concretos (`revisor`, `tester`,
-   `documentador`) ni cuándo se invocan.
-2. **Sección "Feedback nocturno" vacía y desconectada del nuevo flujo** —
-   la sección solo contiene un comentario placeholder, sin indicar que la
-   Routine nocturna es la que dispara a `revisor`, `tester` y
-   `documentador`.
-3. **README.md sin mención al proyecto ni al flujo de automatización** —
-   sigue siendo el boilerplate por defecto de NestJS; no menciona
-   Calculator API, sus 4 endpoints, ni el flujo de subagents/Routines.
-4. **Consistencia interna correcta** — los comandos usados por los
-   subagentes (`npm test`, `git diff`/`git log -p -3`) sí existen y
-   funcionan en este repo, así que en ese punto específico no hay
-   desalineación.
+Verificación adicional sin desalineaciones nuevas:
+
+- Los 4 endpoints en `calculator.controller.ts` coinciden exactamente con lo
+  documentado en `README.md` y con las convenciones de `CLAUDE.md`.
+- `dividir` lanza `BadRequestException` en división entre cero
+  (`calculator.service.ts:18-20`), tal como documentan `CLAUDE.md` y
+  `README.md`.
+- Los comandos documentados en `README.md` (`npm install`, `npm run start`,
+  `start:dev`, `test`, `test:e2e`, `test:cov`) existen todos en
+  `package.json`.
+
+Sin desalineaciones restantes entre código y documentación.
