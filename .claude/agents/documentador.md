@@ -1,7 +1,7 @@
 ---
 name: documentador
 description: Actualiza y verifica la documentación del proyecto (README, CLAUDE.md) tras cambios de código. Úsalo para asegurar que la documentación refleje el estado actual del código, no un estado pasado.
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 

@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException } from '@nestjs/common';
 import { CalculatorController } from './calculator.controller';
 import { CalculatorService } from './calculator.service';
 
@@ -28,5 +29,9 @@ describe('CalculatorController', () => {
 
   it('debería devolver el resultado de dividir', () => {
     expect(controller.dividir(10, 2)).toEqual({ resultado: 5 });
+  });
+
+  it('debería lanzar un error al dividir entre cero', () => {
+    expect(() => controller.dividir(10, 0)).toThrow(BadRequestException);
   });
 });

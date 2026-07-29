@@ -18,7 +18,22 @@ proyecto real de MiComercio Chat. No es un proyecto productivo.
 - Idioma: nombres de dominio (sumar, restar, etc.) en español; código y
   identificadores técnicos en inglés/estándar de NestJS.
 
+## Subagents
+
+Definidos en `.claude/agents/`, usados por la Routine nocturna:
+
+- **revisor** — revisa bugs, malas prácticas y violaciones a las convenciones
+  de este archivo en los cambios recientes.
+- **tester** — corre `npm test` y detecta código nuevo sin cobertura.
+- **documentador** — compara el código contra README.md y este archivo,
+  reportando desalineaciones.
+
 ## Feedback nocturno
+
+Una Routine programada corre cada noche: identifica los cambios del último
+día, invoca a `revisor`, `tester` y `documentador` en paralelo sobre esos
+cambios, y consolida sus reportes en `feedback.md` (commiteado en una rama
+`claude/...`). La sección de abajo carga ese archivo automáticamente.
 
 @feedback.md
 
