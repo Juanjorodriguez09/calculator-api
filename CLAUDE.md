@@ -20,5 +20,7 @@ proyecto real de MiComercio Chat. No es un proyecto productivo.
 
 ## Feedback nocturno
 
-<!-- Esta sección se completa automáticamente por la Routine nocturna.
-     No editar manualmente. -->
+@feedback.md
+
+<!-- La Routine nocturna sobreescribe feedback.md en cada corrida.
+     No editar feedback.md manualmente. -->
